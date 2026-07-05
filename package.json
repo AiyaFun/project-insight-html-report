@@ -1,0 +1,11 @@
+{
+  "name": "project-insight-html-report",
+  "version": "0.1.0",
+  "description": "用多视角、逆向思维、目标用户判断和渠道推广方案生成项目洞察 HTML 报告。",
+  "author": "AiyaFun",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "render:sample": "node skill/project-insight-html-report/scripts/render-report.mjs skill/project-insight-html-report/examples/sample-report.json reports/sample-insight-report.html"
+  }
+}

@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多视角痛点洞察 App</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f9fafc;
+      --surface-strong: #ecf1f8;
+      --ink: #17202e;
+      --ink-soft: #3f4d63;
+      --muted: #6e7a8c;
+      --line: #d8dee8;
+      --line-soft: #e8edf4;
+      --accent: #2857bd;
+      --accent-soft: #e9efff;
+      --accent-ink: #123887;
+      --risk: #9f2f43;
+      --risk-soft: #fff0f3;
+      --warn: #8d5a13;
+      --warn-soft: #fff5e3;
+      --ok: #16724c;
+      --ok-soft: #e8f6ef;
+      --radius: 14px;
+      --shadow: 0 24px 60px rgb(22 32 46 / 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111823;
+        --surface: #182231;
+        --surface-soft: #131c29;
+        --surface-strong: #202d3f;
+        --ink: #eef3f8;
+        --ink-soft: #c9d3df;
+        --muted: #95a3b5;
+        --line: #314057;
+        --line-soft: #26364c;
+        --accent: #8fb0ff;
+        --accent-soft: #233354;
+        --accent-ink: #dce6ff;
+        --risk: #ff9cac;
+        --risk-soft: #422332;
+        --warn: #ffd08a;
+        --warn-soft: #3d301d;
+        --ok: #7fe0ad;
+        --ok-soft: #17382a;
+        --shadow: 0 24px 70px rgb(0 0 0 / 0.32);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, var(--surface-strong), var(--bg) 260px),
+        var(--bg);
+      line-height: 1.62;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 34px);
+    }
+
+    .report-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+      gap: clamp(18px, 4vw, 44px);
+      align-items: stretch;
+      padding: clamp(22px, 4vw, 40px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      max-width: 100%;
+    }
+
+    .report-hero > *,
+    .layout > *,
+    .stack,
+    .report-section,
+    .side-panel,
+    .verdict-card,
+    .fact,
+    .role-card {
+      min-width: 0;
+    }
+
+    .report-label {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(28px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    h2 {
+      font-size: clamp(18px, 2.3vw, 24px);
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin-top: 16px;
+      color: var(--ink-soft);
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+      min-width: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .pill.good {
+      border-color: color-mix(in srgb, var(--ok) 32%, var(--line));
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .pill.warn {
+      border-color: color-mix(in srgb, var(--warn) 32%, var(--line));
+      color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .pill.risk {
+      border-color: color-mix(in srgb, var(--risk) 32%, var(--line));
+      color: var(--risk);
+      background: var(--risk-soft);
+    }
+
+    .verdict-card {
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+      min-height: 100%;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(145deg, var(--accent-soft), transparent 74%),
+        var(--surface-soft);
+      padding: 20px;
+    }
+
+    .verdict-card .small {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .verdict-card strong {
+      display: block;
+      margin-top: 7px;
+      color: var(--accent-ink);
+      font-size: 22px;
+      line-height: 1.22;
+      letter-spacing: 0;
+    }
+
+    .verdict-card p {
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .report-section,
+    .side-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .report-section {
+      padding: clamp(18px, 2.6vw, 28px);
+    }
+
+    .summary {
+      border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+      background:
+        linear-gradient(90deg, var(--accent-soft), transparent 62%),
+        var(--surface);
+    }
+
+    .section-head {
+      display: grid;
+      gap: 8px;
+      max-width: 780px;
+      margin-bottom: 16px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fact {
+      min-height: 112px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 14px;
+    }
+
+    .fact span,
+    .mini-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .fact p {
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .evidence-box {
+      margin-top: 14px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 14px;
+    }
+
+    .insight-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 0;
+      list-style: none;
+      counter-reset: insight;
+    }
+
+    .insight-list li {
+      counter-increment: insight;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 12px 0;
+      border-top: 1px solid var(--line-soft);
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .insight-list li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .insight-list li::before {
+      content: counter(insight);
+      width: 30px;
+      height: 30px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .report-section.risk .insight-list li::before {
+      color: var(--risk);
+      background: var(--risk-soft);
+    }
+
+    .report-section.warn .insight-list li::before {
+      color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .report-section.good .insight-list li::before {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .table-wrap {
+      width: 100%;
+      margin-top: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    th {
+      padding: 0 12px 4px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: left;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 12px;
+      vertical-align: top;
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    td:first-child {
+      border-left: 1px solid var(--line-soft);
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    td:last-child {
+      border-right: 1px solid var(--line-soft);
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    .score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      min-height: 30px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .score.hot {
+      color: var(--risk);
+      background: var(--risk-soft);
+    }
+
+    .score.good {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .role-card {
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 15px;
+    }
+
+    .role-card h3 {
+      margin-bottom: 10px;
+    }
+
+    .role-card dl {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .role-card div {
+      display: grid;
+      gap: 3px;
+    }
+
+    .role-card dt {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .role-card dd {
+      margin: 0;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .review-card {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 15px;
+    }
+
+    .review-card h3 {
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .review-card dl {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+    }
+
+    .review-card div {
+      display: grid;
+      gap: 3px;
+    }
+
+    .review-card dt {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .review-card dd {
+      margin: 0;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .review-card .gate {
+      color: var(--accent-ink);
+      font-weight: 750;
+    }
+
+    .review-card.risk {
+      background:
+        linear-gradient(120deg, var(--risk-soft), transparent 70%),
+        var(--surface-soft);
+    }
+
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .persona-card {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      min-height: 260px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 15px;
+    }
+
+    .persona-card header {
+      display: grid;
+      gap: 5px;
+    }
+
+    .persona-card h3 {
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .persona-card .scene {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .persona-quote {
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+      color: var(--accent-ink);
+      font-weight: 750;
+      line-height: 1.48;
+    }
+
+    .persona-card dl {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+    }
+
+    .persona-card div {
+      display: grid;
+      gap: 3px;
+    }
+
+    .persona-card dt {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .persona-card dd {
+      margin: 0;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .target-decision {
+      background:
+        linear-gradient(135deg, var(--accent-soft), transparent 58%),
+        var(--surface);
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .target-card {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 15px;
+    }
+
+    .target-card.primary {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .target-card span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .target-card strong {
+      color: var(--accent-ink);
+      font-size: 20px;
+      line-height: 1.28;
+      overflow-wrap: anywhere;
+    }
+
+    .target-card p {
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .target-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .target-note {
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 14px;
+    }
+
+    .target-note h3 {
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .promotion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .promotion-card {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-soft);
+      padding: 15px;
+    }
+
+    .promotion-card h3 {
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .platform-fit {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      font-size: 12px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .promotion-card dl {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .promotion-card div {
+      display: grid;
+      gap: 4px;
+    }
+
+    .promotion-card dt {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .promotion-card dd {
+      margin: 0;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .compact-list {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-soft);
+    }
+
+    .compact-list li {
+      overflow-wrap: anywhere;
+    }
+
+    aside {
+      position: sticky;
+      top: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .side-panel {
+      padding: 18px;
+    }
+
+    .side-panel h2 {
+      font-size: 16px;
+    }
+
+    .side-panel .insight-list li {
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .side-panel .insight-list li::before {
+      width: 24px;
+      height: 24px;
+      font-size: 11px;
+    }
+
+    .actions .insight-list li {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .sources ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--ink-soft);
+    }
+
+    .sources li + li {
+      margin-top: 8px;
+    }
+
+    .empty {
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    @media (max-width: 980px) {
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      .page {
+        width: 100vw;
+        max-width: 100vw;
+        margin: 0;
+        padding: 12px;
+        overflow: hidden;
+      }
+
+      .report-hero,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .report-hero,
+      .report-section,
+      .side-panel {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        overflow: hidden;
+      }
+
+      .layout,
+      .stack,
+      aside {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .pill {
+        width: 100%;
+        white-space: normal;
+        word-break: break-all;
+        justify-content: flex-start;
+      }
+
+      .persona-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .promotion-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .review-grid {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+      }
+    }
+
+    @media (max-width: 700px) {
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      .page {
+        width: 100vw;
+        max-width: 100vw;
+        margin: 0;
+        padding: 12px;
+        overflow: hidden;
+      }
+
+      .report-hero,
+      .report-section,
+      .side-panel {
+        border-radius: 12px;
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        overflow: hidden;
+      }
+
+      .report-hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .layout,
+      .stack,
+      aside {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+      }
+
+      .context-grid,
+      .role-grid,
+      .review-grid,
+      .target-grid,
+      .target-list-grid,
+      .promotion-grid,
+      .persona-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 6px;
+        align-items: start;
+      }
+
+      .pill {
+        width: 100%;
+        white-space: normal;
+        word-break: break-all;
+        justify-content: flex-start;
+      }
+
+      .insight-list li {
+        grid-template-columns: 30px minmax(0, 1fr);
+      }
+
+      .subtitle,
+      .section-head p,
+      .verdict-card p,
+      .fact p,
+      .insight-list li,
+      .role-card dd,
+      .review-card dd,
+      .target-card p,
+      .promotion-card dd,
+      .persona-card dd,
+      .persona-quote {
+        overflow-wrap: anywhere;
+        word-break: break-all;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .page {
+        width: 100%;
+        padding: 0;
+      }
+
+      .report-hero,
+      .report-section,
+      .side-panel {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      aside {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="report-hero">
+      <div>
+        <p class="report-label">项目洞察报告</p>
+        <h1>多视角痛点洞察 App</h1>
+        <p class="subtitle">帮助项目发起人在开工前用多种视角判断一个想法是否值得做。</p>
+        <div class="meta">
+          <span class="pill ">生成时间：2026-07-05</span>
+          <span class="pill ">置信度：中</span>
+          <span class="pill good">先做最小体验项目</span>
+        </div>
+      </div>
+
+      <div class="verdict-card" aria-label="核心判断">
+        <div>
+          <span class="small">核心判断</span>
+          <strong>先做最小体验项目</strong>
+        </div>
+        <p>先找 5 个有真实项目想法的人，人工生成 HTML 报告，观察他们是否会调整项目计划。</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="report-section summary">
+          <div class="section-head">
+            <h2>先给结论</h2>
+            <p>这部分只回答一个问题：现在最值得做的下一步是什么。</p>
+          </div>
+          <p>这个方向可以继续，但第一版不要做完整 App。最重要的是验证用户是否愿意提交真实项目，并根据报告改变下一步行动。</p>
+        </section>
+
+        <section class="report-section">
+          <div class="section-head">
+            <h2>项目上下文</h2>
+            <p>先把用户、场景、任务和替代方案钉住，避免后面的判断发散。</p>
+          </div>
+          <div class="context-grid">
+            <div class="fact"><span>目标人群</span><p>独立开发者；小团队负责人；产品经理；运营负责人</p></div>
+            <div class="fact"><span>核心场景</span><p>准备做新项目或新功能之前</p></div>
+            <div class="fact"><span>用户任务</span><p>判断项目是否值得投入；找出最值得验证的人群和痛点；生成可以讨论的决策报告</p></div>
+            <div class="fact"><span>当前替代方案</span><p>自己写文档；问通用 AI；找朋友讨论；直接开工</p></div>
+          </div>
+          <div class="evidence-box">
+    <span class="mini-label">已有证据</span>
+    <ol class="insight-list"><li>很多项目的问题不是技术做不出来，而是前期没有判断清楚目标人群和真实痛点。</li></ol>
+  </div>
+        </section>
+
+        <section class="report-section">
+          <div class="section-head">
+            <h2>痛点优先级</h2>
+            <p>当前最高优先级是“想法太散，不知道先验证什么”，机会分 22.8。</p>
+          </div>
+          <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>痛点</th>
+          <th>严重度</th>
+          <th>频率</th>
+          <th>证据</th>
+          <th>难度</th>
+          <th>机会分</th>
+          <th>备注</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>想法太散，不知道先验证什么</td>
+          <td>5</td>
+          <td>5</td>
+          <td>4</td>
+          <td>2</td>
+          <td><span class="score hot">22.8</span></td>
+          <td>这是第一版最值得解决的问题。</td>
+        </tr><tr>
+          <td>只会正向想好处，看不到失败路径</td>
+          <td>4</td>
+          <td>4</td>
+          <td>4</td>
+          <td>2</td>
+          <td><span class="score hot">19.2</span></td>
+          <td>逆向思维能直接提高报告价值。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+        </section>
+
+        <section class="report-section ">
+    <div class="section-head">
+      <h2>用户视角</h2>
+      <p>谁真的需要它，以及他现在为什么绕路。</p>
+    </div>
+    <ol class="insight-list"><li>用户不是想要一份很长的报告，而是想降低错误投入的概率。</li><li>用户真正要完成的任务是做取舍：先做什么，不做什么，如何验证。</li></ol>
+  </section>
+        <section class="report-section">
+    <div class="section-head">
+      <h2>成熟管理者监督审查</h2>
+      <p>用公司管理层的监督口径卡一遍项目：战略、财务、运营、产品、技术、增长和合规。</p>
+    </div>
+    <div class="review-grid">
+      <article class="review-card">
+        <h3>CEO / 总经理</h3>
+        <dl>
+          <div>
+            <dt>监督重点</dt>
+            <dd>这个项目是否服务一个足够明确的人群，是否值得占用团队当前最稀缺的时间。</dd>
+          </div>
+          <div>
+            <dt>危险信号</dt>
+            <dd>目标用户不断扩大，报告越做越全，但没有一个场景形成强需求。</dd>
+          </div>
+          <div>
+            <dt>决策门槛</dt>
+            <dd class="gate">先证明 5 个真实用户会根据报告改变下一步行动。</dd>
+          </div>
+          <div>
+            <dt>管理方法</dt>
+            <dd>用一页纸决策记录保留战略取舍：服务谁、不服务谁、为什么现在做。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card">
+        <h3>CFO / 财务负责人</h3>
+        <dl>
+          <div>
+            <dt>监督重点</dt>
+            <dd>用户愿意为什么价值付费，以及交付一份报告的边际成本是否可控。</dd>
+          </div>
+          <div>
+            <dt>危险信号</dt>
+            <dd>报告需要大量人工润色，单次交付成本高于用户付费意愿。</dd>
+          </div>
+          <div>
+            <dt>决策门槛</dt>
+            <dd class="gate">跑通免费基础版到付费深度版的转化证据，再扩大开发投入。</dd>
+          </div>
+          <div>
+            <dt>管理方法</dt>
+            <dd>把成本拆成模型成本、人工成本、获客成本和售后成本，先算单份报告毛利。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card">
+        <h3>COO / 运营负责人</h3>
+        <dl>
+          <div>
+            <dt>监督重点</dt>
+            <dd>从输入项目到输出报告的流程是否稳定，是否能重复交付同样质量。</dd>
+          </div>
+          <div>
+            <dt>危险信号</dt>
+            <dd>每份报告都靠临场发挥，用户输入稍微变化就质量波动。</dd>
+          </div>
+          <div>
+            <dt>决策门槛</dt>
+            <dd class="gate">形成固定输入模板、质检清单和报告验收标准。</dd>
+          </div>
+          <div>
+            <dt>管理方法</dt>
+            <dd>先人工跑 10 份报告，沉淀最小流程，再决定自动化哪些环节。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card">
+        <h3>产品负责人</h3>
+        <dl>
+          <div>
+            <dt>监督重点</dt>
+            <dd>第一版是否只解决一个核心任务：帮用户做取舍，而不是堆分析维度。</dd>
+          </div>
+          <div>
+            <dt>危险信号</dt>
+            <dd>用户看完报告说有道理，但不知道下一步做什么。</dd>
+          </div>
+          <div>
+            <dt>决策门槛</dt>
+            <dd class="gate">每份报告必须输出一个本周可执行实验和停止条件。</dd>
+          </div>
+          <div>
+            <dt>管理方法</dt>
+            <dd>把页面结构固定为结论、证据、风险、12 视角、行动，不做更多导航层级。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card">
+        <h3>技术负责人</h3>
+        <dl>
+          <div>
+            <dt>监督重点</dt>
+            <dd>报告生成是否稳定，数据结构是否可扩展，后续接真实项目文件是否容易维护。</dd>
+          </div>
+          <div>
+            <dt>危险信号</dt>
+            <dd>字段随意增加，脚本渲染逻辑变成不可维护的模板堆叠。</dd>
+          </div>
+          <div>
+            <dt>决策门槛</dt>
+            <dd class="gate">先保持单一 JSON schema 和单文件 HTML 输出，再考虑产品化。</dd>
+          </div>
+          <div>
+            <dt>管理方法</dt>
+            <dd>所有新增分析模块都先进入 schema，再进入渲染器，避免散落在提示词里。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card">
+        <h3>增长负责人</h3>
+        <dl>
+          <div>
+            <dt>监督重点</dt>
+            <dd>这份报告是否有传播点，用户是否愿意转发给团队、合伙人或客户。</dd>
+          </div>
+          <div>
+            <dt>危险信号</dt>
+            <dd>报告只适合自己看，不能帮助用户说服别人。</dd>
+          </div>
+          <div>
+            <dt>决策门槛</dt>
+            <dd class="gate">至少 3 个试用用户愿意把报告发给真实决策相关方。</dd>
+          </div>
+          <div>
+            <dt>管理方法</dt>
+            <dd>增加一页摘要：适合谁、不适合谁、最大风险、本周行动。</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </section>
+        <section class="report-section risk">
+    <div class="section-head">
+      <h2>多重逆向思维检查</h2>
+      <p>不问“怎么成功”，先从多个方向问“怎样会失败”，再反推必须避开的坑。</p>
+    </div>
+    <div class="review-grid">
+      <article class="review-card risk">
+        <h3>用户逆向</h3>
+        <dl>
+          <div>
+            <dt>失败问题</dt>
+            <dd class="gate">什么情况下用户看完报告也不会行动？</dd>
+          </div>
+          <div>
+            <dt>风险信号</dt>
+            <dd>用户只说“挺有道理”，但没有删功能、约访谈、改计划或付费。</dd>
+          </div>
+          <div>
+            <dt>预防方法</dt>
+            <dd>报告最后强制给一个本周实验、一个成功信号和一个停止信号。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card risk">
+        <h3>付费逆向</h3>
+        <dl>
+          <div>
+            <dt>失败问题</dt>
+            <dd class="gate">什么情况下用户觉得免费 AI 已经够用？</dd>
+          </div>
+          <div>
+            <dt>风险信号</dt>
+            <dd>用户只把它当成更漂亮的聊天记录，而不是决策工具。</dd>
+          </div>
+          <div>
+            <dt>预防方法</dt>
+            <dd>突出结构化判断、反方证据、12 人群视角和行动闭环，而不是堆文字。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card risk">
+        <h3>交付逆向</h3>
+        <dl>
+          <div>
+            <dt>失败问题</dt>
+            <dd class="gate">什么情况下报告质量无法稳定复制？</dd>
+          </div>
+          <div>
+            <dt>风险信号</dt>
+            <dd>不同项目输入后，输出质量高度依赖操作者经验。</dd>
+          </div>
+          <div>
+            <dt>预防方法</dt>
+            <dd>固定输入字段、评分规则、管理者监督口径和验收清单。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card risk">
+        <h3>组织逆向</h3>
+        <dl>
+          <div>
+            <dt>失败问题</dt>
+            <dd class="gate">什么情况下团队会把工具越做越复杂？</dd>
+          </div>
+          <div>
+            <dt>风险信号</dt>
+            <dd>不断加行业库、协作系统、市场规模、投融资分析，核心验证被拖慢。</dd>
+          </div>
+          <div>
+            <dt>预防方法</dt>
+            <dd>所有新增功能必须回答：是否让用户更快做取舍。不能就推迟。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card risk">
+        <h3>增长逆向</h3>
+        <dl>
+          <div>
+            <dt>失败问题</dt>
+            <dd class="gate">什么情况下用户只用一次就流失？</dd>
+          </div>
+          <div>
+            <dt>风险信号</dt>
+            <dd>报告没有后续任务、回访机制或复盘入口。</dd>
+          </div>
+          <div>
+            <dt>预防方法</dt>
+            <dd>把 7 天后实验结果回填和二次报告作为默认闭环。</dd>
+          </div>
+        </dl>
+      </article><article class="review-card risk">
+        <h3>信任逆向</h3>
+        <dl>
+          <div>
+            <dt>失败问题</dt>
+            <dd class="gate">什么情况下用户不相信报告判断？</dd>
+          </div>
+          <div>
+            <dt>风险信号</dt>
+            <dd>结论没有证据来源，也没有写清楚假设和不确定性。</dd>
+          </div>
+          <div>
+            <dt>预防方法</dt>
+            <dd>每个关键判断都标注依据、反面证据和需要补充的信息。</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </section>
+        <section class="report-section">
+    <div class="section-head">
+      <h2>12 个不同人群体验评价</h2>
+      <p>把项目放到不同人群和岗位里试一遍，分别看价值、阻力和下一步方法。</p>
+    </div>
+    <div class="persona-grid">
+      <article class="persona-card">
+        <header>
+          <h3>独立开发者</h3>
+          <p class="scene">准备把一个想法做成小产品前</p>
+        </header>
+        <p class="persona-quote">我最想知道的不是机会有多大，而是先别做错什么。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>报告能帮他砍掉不必要功能，减少盲目开发。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>如果输入太复杂，他会回到直接问 AI 或自己写文档。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>给他一个 10 分钟输入流程，输出只保留 3 个结论和本周实验。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>第一次创业的新手</h3>
+          <p class="scene">有很多想法，但不知道哪个先做</p>
+        </header>
+        <p class="persona-quote">这个工具能不能直接告诉我第一步做什么？</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>逆向失败路径能降低他对想法的过度乐观。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>术语太多会让他觉得像咨询报告，看完仍然不行动。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>把输出改成清单式：先验证谁、问什么问题、怎么判断继续或停止。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>小团队老板</h3>
+          <p class="scene">准备让团队投入开发资源前</p>
+        </header>
+        <p class="persona-quote">如果它能帮我少花一笔冤枉钱，我愿意看。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>能把感性想法变成可讨论的决策材料。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>老板关心 ROI，如果报告不能连到成本和收益，就不够有说服力。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>增加投入成本、失败成本、最小验证成本三个字段。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>产品经理</h3>
+          <p class="scene">做需求评审或立项前</p>
+        </header>
+        <p class="persona-quote">这像一个需求澄清器，能帮我把讨论拉回用户和证据。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>人群、场景、痛点、证据的结构适合放进 PRD 前置分析。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>如果 12 个视角没有优先级，会增加信息负担。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>每个视角后面标记：必须处理、后续观察、暂不处理。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>技术负责人</h3>
+          <p class="scene">评估是否值得开工实现</p>
+        </header>
+        <p class="persona-quote">我要先知道哪些判断依赖真实数据，哪些只是推测。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>能力圈和最小实验能防止团队一开始就做大系统。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>如果报告提出的方案依赖复杂数据或模型，技术成本可能被低估。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>把每条建议拆成无代码、低代码、完整开发三档实现方式。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>运营增长负责人</h3>
+          <p class="scene">判断这个项目如何获客和复用</p>
+        </header>
+        <p class="persona-quote">用户为什么会第二次回来？</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>多视角报告有传播属性，适合让用户发给同事或合伙人。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>一次性报告可能用完就走，留存弱。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>让报告自然生成后续任务：7 天回访、二次复盘、实验结果更新。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>销售或渠道伙伴</h3>
+          <p class="scene">向客户解释这个工具值不值得买</p>
+        </header>
+        <p class="persona-quote">卖点要更短，不然客户听不进去。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>12 个视角能让客户感觉分析更全面。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>报告太长会让销售沟通变难。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>生成一页销售摘要：适合谁、不适合谁、能省什么成本。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>咨询顾问</h3>
+          <p class="scene">为客户做项目前期诊断</p>
+        </header>
+        <p class="persona-quote">这可以成为我的诊断底稿，但不能替代我的判断。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>模板化框架能提升交付效率。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>如果输出太通用，客户会觉得没有行业深度。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>允许顾问添加行业假设、访谈证据和自定义评分权重。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>投资人或孵化器导师</h3>
+          <p class="scene">快速看一个早期项目是否值得继续聊</p>
+        </header>
+        <p class="persona-quote">我想看创始人有没有真正理解用户痛点。</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>反方视角和失败路径比商业计划书里的乐观叙述更有价值。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>没有真实用户证据时，报告只能作为思考练习。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>把证据强度放到最高优先级，没有证据就明确标为不可判断。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>预算敏感用户</h3>
+          <p class="scene">想分析项目，但还不确定是否付费</p>
+        </header>
+        <p class="persona-quote">免费的 AI 也能问，为什么我要用这个？</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>如果报告明显比聊天更结构化，他会愿意试用。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>付费前看不到差异，就不会转化。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>免费给一份基础报告，付费解锁 12 视角和行动计划。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>客服或用户成功</h3>
+          <p class="scene">用户看完报告后提出疑问</p>
+        </header>
+        <p class="persona-quote">用户最容易问：为什么你这么判断？</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>如果每个结论都有证据和假设，会更容易解释。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>黑盒式判断会增加售后压力。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>每条评价后增加“依据”和“需要补充的信息”。</dd>
+          </div>
+        </dl>
+      </article><article class="persona-card">
+        <header>
+          <h3>怀疑者或流失用户</h3>
+          <p class="scene">已经试过很多 AI 工具但没有持续使用</p>
+        </header>
+        <p class="persona-quote">看起来又是一份漂亮报告，真的能改变什么？</p>
+        <dl>
+          <div>
+            <dt>正向评价</dt>
+            <dd>如果报告能指出不该做什么，会比普通建议更有价值。</dd>
+          </div>
+          <div>
+            <dt>担忧</dt>
+            <dd>如果没有真实行动闭环，他会很快流失。</dd>
+          </div>
+          <div>
+            <dt>建议方法</dt>
+            <dd>把最终输出压成一个必须执行的实验，并在 7 天后要求用户回填结果。</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </section>
+        <section class="report-section target-decision">
+    <div class="section-head">
+      <h2>最终目标用户判断</h2>
+      <p>12 类人群体验之后，必须收敛到第一优先服务的人群，避免谁都想服务。</p>
+    </div>
+    <div class="target-grid">
+      <article class="target-card primary">
+        <span>首选目标用户</span>
+        <strong>独立开发者 / 小团队负责人</strong>
+        <p>这类用户有真实项目、决策成本高、愿意为了少走弯路投入时间或付费，并且能立刻根据报告删减功能、调整计划或启动验证。</p>
+      </article>
+      <article class="target-card">
+        <span>备选目标用户</span>
+        <strong>产品经理 / 咨询顾问</strong>
+        <p>先找 5 个独立开发者或小团队负责人，要求他们带真实项目生成报告，观察是否会删功能、改计划、约访谈或愿意付费。</p>
+      </article>
+    </div>
+    <div class="target-list-grid">
+      <article class="target-note">
+        <h3>暂不优先服务的人群</h3>
+        <ol class="insight-list"><li>只想随便问问的围观用户</li><li>预算敏感但没有真实项目资料的用户</li><li>只想要通用聊天结果、不愿意做验证的人</li></ol>
+      </article>
+      <article class="target-note">
+        <h3>判断依据</h3>
+        <ol class="insight-list"><li>独立开发者和小团队负责人最直接承受错误开发的时间成本和资金成本。</li><li>他们能提供真实项目背景，报告质量更容易超过普通聊天问答。</li><li>他们看完报告后可以马上行动：删功能、约访谈、做人工验证或暂停投入。</li></ol>
+      </article>
+    </div>
+  </section>
+        <section class="report-section">
+    <div class="section-head">
+      <h2>小红书 / 抖音 / 视频号推广方案</h2>
+      <p>把目标用户判断转成可测试的内容和转化动作，先用小预算验证渠道适配度。</p>
+    </div>
+    <div class="promotion-grid">
+      <article class="promotion-card">
+        <header>
+          <h3>小红书</h3>
+          <span class="platform-fit">适合主动搜索、想看案例和避坑方法的项目人群</span>
+        </header>
+        <dl>
+          <div>
+            <dt>内容定位</dt>
+            <dd>把报告拆成真实项目避坑、目标用户选择、MVP 取舍和创业前诊断笔记，重点做可收藏的经验内容。</dd>
+          </div>
+          <div>
+            <dt>首批选题</dt>
+            <dd><ul class="compact-list"><li>我用 12 个用户视角，把一个项目从“想做”改成“先验证”</li><li>做 App 前先问这 5 个反面问题，能少走很多弯路</li><li>小团队怎么判断最终目标用户，不要谁都想服务</li></ul></dd>
+          </div>
+          <div>
+            <dt>转化路径</dt>
+            <dd>笔记结尾引导用户评论或私信“项目诊断”，领取基础问题模板，再邀请提交真实项目生成 HTML 报告。</dd>
+          </div>
+          <div>
+            <dt>测试指标</dt>
+            <dd><ul class="compact-list"><li>收藏率和评论率</li><li>私信项目诊断人数</li><li>真实项目提交数</li><li>报告生成后 7 天行动回访率</li></ul></dd>
+          </div>
+          <div>
+            <dt>注意事项</dt>
+            <dd><ul class="compact-list"><li>不要承诺预测项目一定成功或失败</li><li>真实案例必须脱敏</li><li>标题要具体，不要只写空泛方法论</li></ul></dd>
+          </div>
+        </dl>
+      </article><article class="promotion-card">
+        <header>
+          <h3>抖音</h3>
+          <span class="platform-fit">适合需要快速被痛点击中的创业者、小老板和产品负责人</span>
+        </header>
+        <dl>
+          <div>
+            <dt>内容定位</dt>
+            <dd>用强对比短视频展示“原本想做什么”和“报告如何劝你先别做”，重点让用户在前 3 秒看到损失感。</dd>
+          </div>
+          <div>
+            <dt>首批选题</dt>
+            <dd><ul class="compact-list"><li>一个项目最容易死在这 3 个判断错误</li><li>老板想做 App，我用 12 个视角帮他砍掉一半功能</li><li>如果你的用户说不清这句话，先别急着开发</li></ul></dd>
+          </div>
+          <div>
+            <dt>转化路径</dt>
+            <dd>用主页入口、企业号私信关键词或表单收集项目，一次只承诺给出 3 个关键结论和一个本周验证动作。</dd>
+          </div>
+          <div>
+            <dt>测试指标</dt>
+            <dd><ul class="compact-list"><li>3 秒留存和完播率</li><li>评论区提问数量</li><li>主页点击率</li><li>表单或私信线索成本</li></ul></dd>
+          </div>
+          <div>
+            <dt>注意事项</dt>
+            <dd><ul class="compact-list"><li>不要把报告内容讲成大课，要用单个项目案例切入</li><li>每条视频只讲一个判断</li><li>不要把低证据推理包装成确定结论</li></ul></dd>
+          </div>
+        </dl>
+      </article><article class="promotion-card">
+        <header>
+          <h3>视频号</h3>
+          <span class="platform-fit">适合已有微信私域、社群、企业客户或熟人推荐场景</span>
+        </header>
+        <dl>
+          <div>
+            <dt>内容定位</dt>
+            <dd>用成熟管理者监督、项目复盘和直播答疑建立信任，适合把短视频、公众号、社群和企业微信串起来。</dd>
+          </div>
+          <div>
+            <dt>首批选题</dt>
+            <dd><ul class="compact-list"><li>从 CEO、CFO、产品、技术 4 个角度审一个项目</li><li>项目评审直播：现场判断目标用户和最小实验</li><li>为什么你的项目报告很漂亮，但团队还是不会行动</li></ul></dd>
+          </div>
+          <div>
+            <dt>转化路径</dt>
+            <dd>视频号短内容引导到直播预约、公众号长文或企业微信，收集项目资料后生成报告，再在社群里复盘行动结果。</dd>
+          </div>
+          <div>
+            <dt>测试指标</dt>
+            <dd><ul class="compact-list"><li>关注率和转发率</li><li>直播预约人数</li><li>企业微信添加数</li><li>社群内项目提交和复盘人数</li></ul></dd>
+          </div>
+          <div>
+            <dt>注意事项</dt>
+            <dd><ul class="compact-list"><li>视频号更适合信任经营，不要只追热视频</li><li>案例要强调管理判断和真实行动</li><li>转化链路尽量留在微信生态内</li></ul></dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </section>
+        <section class="report-section ">
+    <div class="section-head">
+      <h2>痛点证据</h2>
+      <p>把判断分成事实、观察和仍然缺失的信息。</p>
+    </div>
+    <ol class="insight-list"><li>如果用户只愿意口头描述，不愿意提供真实项目背景，报告质量会很弱。</li><li>强证据来自用户看完报告后的行为改变，而不是一句“挺有道理”。</li></ol>
+  </section>
+        <section class="report-section risk">
+    <div class="section-head">
+      <h2>逆向思维：失败路径</h2>
+      <p>先问它会怎样失败，再反推哪些坑必须避开。</p>
+    </div>
+    <ol class="insight-list"><li>做成复杂咨询系统，用户填不下去。</li><li>报告很长但没有明确结论。</li><li>只讲机会，不讲失败路径。</li><li>没有真实证据入口，只靠 AI 编推理。</li></ol>
+  </section>
+        <section class="report-section warn">
+    <div class="section-head">
+      <h2>反方视角</h2>
+      <p>把反对意见说完整，避免只筛选支持自己的证据。</p>
+    </div>
+    <ol class="insight-list"><li>通用 AI 已经能生成类似分析，专门工具未必必要。</li><li>很多用户只是想获得确定感，不是真的愿意验证。</li><li>如果报告不能改变行动，它就是一份漂亮文档。</li></ol>
+  </section>
+        <section class="report-section">
+    <div class="section-head">
+      <h2>激励结构</h2>
+      <p>看清谁受益、谁付费、谁承担风险，避免价值链错位。</p>
+    </div>
+    <div class="role-grid">
+      <article class="role-card">
+        <h3>独立开发者</h3>
+        <dl>
+          <div>
+            <dt>想得到什么</dt>
+            <dd>少走弯路，少浪费开发时间</dd>
+          </div>
+          <div>
+            <dt>付出成本</dt>
+            <dd>输入项目背景，接受反面判断</dd>
+          </div>
+          <div>
+            <dt>动力判断</dt>
+            <dd>强</dd>
+          </div>
+        </dl>
+      </article><article class="role-card">
+        <h3>小团队老板</h3>
+        <dl>
+          <div>
+            <dt>想得到什么</dt>
+            <dd>降低投入错误方向的成本</dd>
+          </div>
+          <div>
+            <dt>付出成本</dt>
+            <dd>提供真实业务背景</dd>
+          </div>
+          <div>
+            <dt>动力判断</dt>
+            <dd>强</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </section>
+        <section class="report-section ">
+    <div class="section-head">
+      <h2>扩展视角</h2>
+      <p>哪些方向未来值得长出来，但不是第一天就做。</p>
+    </div>
+    <ol class="insight-list"><li>从项目判断扩展到访谈提纲、MVP 计划和复盘报告。</li><li>积累行业、人群、痛点和失败路径案例库。</li></ol>
+  </section>
+        <section class="report-section warn">
+    <div class="section-head">
+      <h2>不要过早扩展</h2>
+      <p>这些方向会让验证变慢、变贵或变虚。</p>
+    </div>
+    <ol class="insight-list"><li>不要一开始做行业数据库。</li><li>不要一开始做复杂团队协作。</li><li>不要包装成自动预测项目成败。</li></ol>
+  </section>
+        <section class="report-section ">
+    <div class="section-head">
+      <h2>能力圈判断</h2>
+      <p>哪些事情现在能做，哪些需要外部资源或进一步学习。</p>
+    </div>
+    <ol class="insight-list"><li>表单、结构化分析、HTML 报告生成都在能力圈内。</li><li>准确预测市场规模和商业成功不在第一版能力圈内。</li></ol>
+  </section>
+        <section class="report-section good">
+    <div class="section-head">
+      <h2>最小体验实验</h2>
+      <p>用本周能执行的动作验证核心假设。</p>
+    </div>
+    <ol class="insight-list"><li>用人工方式为 5 个真实项目生成报告。</li><li>看用户是否愿意把报告发给团队或据此删改功能。</li><li>7 天后回访是否真的改变了行动。</li></ol>
+  </section>
+      </div>
+
+      <aside>
+        <section class="side-panel">
+          <h2>关键风险</h2>
+          <ol class="insight-list"><li>输入信息太虚，输出也会很虚。</li><li>用户不愿意提供真实资料。</li><li>报告不能转化成下一步行动。</li></ol>
+        </section>
+        <section class="side-panel actions">
+          <h2>本周行动</h2>
+          <ol class="insight-list"><li>确定报告只服务一个核心任务：帮助用户做取舍。</li><li>收集 5 个真实项目样本。</li><li>人工生成 5 份 HTML 报告并观察行为反馈。</li></ol>
+        </section>
+        <section class="side-panel sources">
+    <h2>来源</h2>
+    <ul>
+      <li><a href="https://e.xiaohongshu.com/">小红书商业化</a></li><li><a href="https://m.oceanengine.com/resource/douyin">巨量引擎抖音营销资源</a></li><li><a href="https://shipinhao.e.qq.com/">腾讯视频号营销知识库</a></li>
+    </ul>
+  </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>痛点雷达</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --ink: #1f2933;
+      --muted: #667085;
+      --line: #d9dee7;
+      --blue: #1b64d8;
+      --green: #16885a;
+      --red: #c03546;
+      --amber: #b86614;
+      --violet: #7251b5;
+      --shadow: 0 10px 28px rgba(22, 31, 50, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 9px 12px;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      min-height: 38px;
+    }
+
+    button.secondary {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    button.danger {
+      background: #fff;
+      border-color: #efb4bd;
+      color: var(--red);
+    }
+
+    button:focus,
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 3px solid rgba(27, 100, 216, 0.18);
+      outline-offset: 1px;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    main {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-heading {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .form {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 11px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 38px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--blue);
+    }
+
+    .slider-value {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      min-height: 34px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: #f9fafb;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      min-height: 82px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.88fr) minmax(340px, 1.12fr);
+      min-height: 620px;
+    }
+
+    .list {
+      border-right: 1px solid var(--line);
+      overflow: auto;
+      max-height: calc(100vh - 214px);
+    }
+
+    .pain-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 13px 14px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .pain-row.active {
+      background: #eef4ff;
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+
+    .pain-row-title {
+      min-width: 0;
+    }
+
+    .pain-row-title strong,
+    .detail-title strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .pain-row-title span,
+    .detail-title span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .score {
+      min-width: 54px;
+      height: 32px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 13px;
+      background: var(--blue);
+    }
+
+    .score.hot {
+      background: var(--red);
+    }
+
+    .score.good {
+      background: var(--green);
+    }
+
+    .detail {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .empty {
+      padding: 30px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .detail-title {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: #eef2f7;
+      color: #344054;
+      font-size: 12px;
+    }
+
+    .tag.green {
+      background: #e7f6ef;
+      color: var(--green);
+    }
+
+    .tag.amber {
+      background: #fff3df;
+      color: var(--amber);
+    }
+
+    .tag.violet {
+      background: #f0ebff;
+      color: var(--violet);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 92px;
+      background: #fff;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .fact p {
+      margin: 0;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .barset {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 84px 1fr 30px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 99px;
+      background: #e9edf3;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--blue);
+    }
+
+    .experiment {
+      border-left: 3px solid var(--blue);
+      background: #f7fbff;
+      padding: 12px 13px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    @media (max-width: 1080px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .list {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .header-actions {
+        justify-content: stretch;
+      }
+
+      .header-actions button,
+      .actions button {
+        flex: 1 1 130px;
+      }
+
+      main {
+        padding: 12px;
+      }
+
+      .two-col,
+      .stats,
+      .workbench,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .list {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>痛点雷达</h1>
+      <div class="header-actions">
+        <button id="reportBtn" type="button">导出报告</button>
+        <button id="exportBtn" class="secondary" type="button">导出 CSV</button>
+        <button id="resetBtn" class="secondary" type="button">恢复示例</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-label="录入痛点">
+        <div class="panel-heading">
+          <h2 id="formTitle">新增观察</h2>
+        </div>
+        <form class="form" id="painForm">
+          <div class="two-col">
+            <label>
+              人群
+              <input id="persona" name="persona" required placeholder="例如：新手宝妈">
+            </label>
+            <label>
+              场景
+              <input id="scene" name="scene" required placeholder="例如：夜间喂奶">
+            </label>
+          </div>
+
+          <label>
+            要完成的事
+            <input id="goal" name="goal" required placeholder="例如：快速判断宝宝是否需要就医">
+          </label>
+
+          <label>
+            当前做法
+            <textarea id="currentWay" name="currentWay" required placeholder="现在怎么解决，绕了哪些路"></textarea>
+          </label>
+
+          <label>
+            痛点
+            <textarea id="pain" name="pain" required placeholder="最卡、最贵、最焦虑、最容易放弃的地方"></textarea>
+          </label>
+
+          <label>
+            证据
+            <textarea id="evidenceText" name="evidenceText" required placeholder="观察、访谈原话、截图、数据或真实案例"></textarea>
+          </label>
+
+          <div class="two-col">
+            <label>
+              严重度
+              <span class="slider-row">
+                <input type="range" id="severity" name="severity" min="1" max="5" value="4">
+                <span class="slider-value" data-value-for="severity">4</span>
+              </span>
+            </label>
+            <label>
+              频率
+              <span class="slider-row">
+                <input type="range" id="frequency" name="frequency" min="1" max="5" value="4">
+                <span class="slider-value" data-value-for="frequency">4</span>
+              </span>
+            </label>
+            <label>
+              证据强度
+              <span class="slider-row">
+                <input type="range" id="evidence" name="evidence" min="1" max="5" value="3">
+                <span class="slider-value" data-value-for="evidence">3</span>
+              </span>
+            </label>
+            <label>
+              解决难度
+              <span class="slider-row">
+                <input type="range" id="difficulty" name="difficulty" min="1" max="5" value="3">
+                <span class="slider-value" data-value-for="difficulty">3</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="saveBtn" type="submit">保存观察</button>
+            <button id="cancelBtn" class="secondary" type="button">清空</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-label="痛点排序">
+        <div class="stats">
+          <div class="stat">
+            <strong id="totalCount">0</strong>
+            <span>观察数量</span>
+          </div>
+          <div class="stat">
+            <strong id="personaCount">0</strong>
+            <span>覆盖人群</span>
+          </div>
+          <div class="stat">
+            <strong id="topScore">0</strong>
+            <span>最高机会分</span>
+          </div>
+          <div class="stat">
+            <strong id="avgDifficulty">0</strong>
+            <span>平均难度</span>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <div class="list" id="painList"></div>
+          <div class="detail" id="detail"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pain-radar-v1";
+
+    const seedItems = [
+      {
+        id: crypto.randomUUID(),
+        persona: "新手宝妈",
+        scene: "夜间宝宝不舒服",
+        goal: "快速判断要不要去医院",
+        currentWay: "在多个群里问、刷短视频、临时搜索症状，信息冲突时更焦虑。",
+        pain: "不确定信息是否可靠，决策压力大，深夜没有低门槛的下一步建议。",
+        evidenceText: "访谈中反复出现“我其实不是想诊断，只想知道今晚该观察还是马上去医院”。",
+        severity: 5,
+        frequency: 4,
+        evidence: 4,
+        difficulty: 3
+      },
+      {
+        id: crypto.randomUUID(),
+        persona: "小微企业老板",
+        scene: "月底处理报销和发票",
+        goal: "少花时间把票据整理清楚",
+        currentWay: "微信、邮箱、纸质票混在一起，最后集中补录，常常漏票或重复沟通。",
+        pain: "票据入口分散，流程靠记忆，老板和财务都被低价值沟通拖住。",
+        evidenceText: "真实流程观察：一笔报销平均需要在 3 个聊天窗口和 2 个表格之间来回切换。",
+        severity: 4,
+        frequency: 5,
+        evidence: 5,
+        difficulty: 2
+      },
+      {
+        id: crypto.randomUUID(),
+        persona: "AI 工具新手",
+        scene: "第一次用 AI 做工作材料",
+        goal: "把模糊想法变成可交付文档",
+        currentWay: "直接问 AI，但问题太散，输出看起来很多，实际不好用。",
+        pain: "不会把目标、角色、素材和验收标准说清楚，结果需要反复重来。",
+        evidenceText: "试用记录：5 位新手中有 4 位第一次输入只有一句话，生成结果无法直接使用。",
+        severity: 4,
+        frequency: 4,
+        evidence: 4,
+        difficulty: 2
+      }
+    ];
+
+    let items = loadItems();
+    let selectedId = items[0]?.id || null;
+    let editingId = null;
+
+    const form = document.getElementById("painForm");
+    const list = document.getElementById("painList");
+    const detail = document.getElementById("detail");
+
+    function loadItems() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return seedItems;
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : seedItems;
+      } catch {
+        return seedItems;
+      }
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function scoreItem(item) {
+      const opportunity = item.severity * 2 + item.frequency * 1.6 + item.evidence * 1.8 - item.difficulty * 1.2;
+      return Math.max(1, Math.round(opportunity * 10));
+    }
+
+    function sortedItems() {
+      return [...items].sort((a, b) => scoreItem(b) - scoreItem(a));
+    }
+
+    function render() {
+      renderStats();
+      renderList();
+      renderDetail();
+      persist();
+    }
+
+    function renderStats() {
+      const personas = new Set(items.map((item) => item.persona.trim()).filter(Boolean));
+      const scores = items.map(scoreItem);
+      const difficulty = items.length
+        ? (items.reduce((sum, item) => sum + Number(item.difficulty), 0) / items.length).toFixed(1)
+        : "0";
+
+      document.getElementById("totalCount").textContent = items.length;
+      document.getElementById("personaCount").textContent = personas.size;
+      document.getElementById("topScore").textContent = scores.length ? Math.max(...scores) : 0;
+      document.getElementById("avgDifficulty").textContent = difficulty;
+    }
+
+    function renderList() {
+      const rows = sortedItems();
+      list.innerHTML = rows.length
+        ? rows.map((item) => {
+            const score = scoreItem(item);
+            const scoreClass = score >= 150 ? "hot" : score >= 120 ? "good" : "";
+            return `
+              <button class="pain-row ${item.id === selectedId ? "active" : ""}" data-id="${item.id}" type="button">
+                <span class="pain-row-title">
+                  <strong>${escapeHtml(item.persona)} / ${escapeHtml(item.scene)}</strong>
+                  <span>${escapeHtml(item.pain)}</span>
+                </span>
+                <span class="score ${scoreClass}">${score}</span>
+              </button>
+            `;
+          }).join("")
+        : `<div class="empty">暂无观察</div>`;
+
+      list.querySelectorAll(".pain-row").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedId = button.dataset.id;
+          render();
+        });
+      });
+    }
+
+    function renderDetail() {
+      const item = items.find((entry) => entry.id === selectedId) || sortedItems()[0];
+      if (!item) {
+        detail.innerHTML = `<div class="empty">录入第一条观察后，这里会出现机会判断。</div>`;
+        return;
+      }
+      selectedId = item.id;
+      const score = scoreItem(item);
+      const priority = score >= 150 ? "优先做" : score >= 120 ? "继续验证" : "先观察";
+
+      detail.innerHTML = `
+        <div class="detail-title">
+          <div>
+            <strong>${escapeHtml(item.persona)} / ${escapeHtml(item.scene)}</strong>
+            <span>${escapeHtml(item.goal)}</span>
+          </div>
+          <span class="score ${score >= 150 ? "hot" : score >= 120 ? "good" : ""}">${score}</span>
+        </div>
+
+        <div class="tags">
+          <span class="tag green">${priority}</span>
+          <span class="tag amber">严重度 ${item.severity}</span>
+          <span class="tag violet">难度 ${item.difficulty}</span>
+        </div>
+
+        <div class="detail-grid">
+          <div class="fact">
+            <span>当前做法</span>
+            <p>${escapeHtml(item.currentWay)}</p>
+          </div>
+          <div class="fact">
+            <span>证据</span>
+            <p>${escapeHtml(item.evidenceText)}</p>
+          </div>
+          <div class="fact">
+            <span>痛点</span>
+            <p>${escapeHtml(item.pain)}</p>
+          </div>
+          <div class="fact">
+            <span>最小实验</span>
+            <p>${escapeHtml(makeExperiment(item, priority))}</p>
+          </div>
+        </div>
+
+        <div class="barset">
+          ${renderBar("严重度", item.severity)}
+          ${renderBar("频率", item.frequency)}
+          ${renderBar("证据强度", item.evidence)}
+          ${renderBar("解决难度", item.difficulty)}
+        </div>
+
+        <div class="actions">
+          <button id="editBtn" type="button">编辑</button>
+          <button id="deleteBtn" class="danger" type="button">删除</button>
+        </div>
+      `;
+
+      document.getElementById("editBtn").addEventListener("click", () => editItem(item.id));
+      document.getElementById("deleteBtn").addEventListener("click", () => deleteItem(item.id));
+    }
+
+    function renderBar(label, value) {
+      return `
+        <div class="bar">
+          <span>${label}</span>
+          <span class="bar-track"><span class="bar-fill" style="width: ${Number(value) * 20}%"></span></span>
+          <span>${value}</span>
+        </div>
+      `;
+    }
+
+    function makeExperiment(item, priority) {
+      if (priority === "优先做") {
+        return `先做 1 个单场景原型：只服务“${item.persona}”在“${item.scene}”里的关键动作，不扩展到其他人群。`;
+      }
+      if (priority === "继续验证") {
+        return `再找 5 个相同人群，观察他们完成“${item.goal}”的真实过程，补足证据后再决定是否做原型。`;
+      }
+      return `暂时不做功能，继续收集更强证据，确认这个痛点是否高频且愿意被替代。`;
+    }
+
+    function editItem(id) {
+      const item = items.find((entry) => entry.id === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById("formTitle").textContent = "编辑观察";
+      Object.entries(item).forEach(([key, value]) => {
+        const input = form.elements[key];
+        if (input) input.value = value;
+      });
+      updateSliderLabels();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteItem(id) {
+      items = items.filter((item) => item.id !== id);
+      selectedId = sortedItems()[0]?.id || null;
+      if (editingId === id) resetForm();
+      render();
+    }
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById("formTitle").textContent = "新增观察";
+      form.reset();
+      form.elements.severity.value = 4;
+      form.elements.frequency.value = 4;
+      form.elements.evidence.value = 3;
+      form.elements.difficulty.value = 3;
+      updateSliderLabels();
+    }
+
+    function collectForm() {
+      const data = new FormData(form);
+      return {
+        id: editingId || crypto.randomUUID(),
+        persona: String(data.get("persona")).trim(),
+        scene: String(data.get("scene")).trim(),
+        goal: String(data.get("goal")).trim(),
+        currentWay: String(data.get("currentWay")).trim(),
+        pain: String(data.get("pain")).trim(),
+        evidenceText: String(data.get("evidenceText")).trim(),
+        severity: Number(data.get("severity")),
+        frequency: Number(data.get("frequency")),
+        evidence: Number(data.get("evidence")),
+        difficulty: Number(data.get("difficulty"))
+      };
+    }
+
+    function updateSliderLabels() {
+      document.querySelectorAll("[data-value-for]").forEach((label) => {
+        const input = document.getElementById(label.dataset.valueFor);
+        label.textContent = input.value;
+      });
+    }
+
+    function exportCsv() {
+      const header = ["人群", "场景", "要完成的事", "当前做法", "痛点", "证据", "严重度", "频率", "证据强度", "解决难度", "机会分"];
+      const rows = sortedItems().map((item) => [
+        item.persona,
+        item.scene,
+        item.goal,
+        item.currentWay,
+        item.pain,
+        item.evidenceText,
+        item.severity,
+        item.frequency,
+        item.evidence,
+        item.difficulty,
+        scoreItem(item)
+      ]);
+      const csv = [header, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "pain-radar.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMarkdownReport() {
+      const item = items.find((entry) => entry.id === selectedId) || sortedItems()[0];
+      if (!item) {
+        window.alert("请先录入一条观察，再导出报告。");
+        return;
+      }
+
+      const markdown = buildMarkdownReport(item);
+      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${safeFilePart(item.persona)}-${safeFilePart(item.scene)}-多视角分析报告.md`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildMarkdownReport(item) {
+      const score = scoreItem(item);
+      const priority = score >= 150 ? "可以优先做最小体验项目" : score >= 120 ? "继续补证据后再做原型" : "先观察，暂时不要产品化";
+      const ranked = sortedItems().slice(0, 5);
+
+      return [
+        `# 多视角分析报告：${toMarkdownText(item.persona)} / ${toMarkdownText(item.scene)}`,
+        "",
+        `生成时间：${new Date().toLocaleString("zh-CN")}`,
+        "",
+        "## 1. 先给结论",
+        "",
+        `结论：${priority}。`,
+        "",
+        `一句话判断：这个方向最值得验证的是“${toMarkdownText(item.persona)}”在“${toMarkdownText(item.scene)}”里，是否真的反复遇到“${toMarkdownText(item.pain)}”。`,
+        "",
+        "## 2. 用户视角",
+        "",
+        `目标人群：${toMarkdownText(item.persona)}`,
+        "",
+        `核心场景：${toMarkdownText(item.scene)}`,
+        "",
+        `用户要完成的任务：${toMarkdownText(item.goal)}`,
+        "",
+        `当前做法：${toMarkdownText(item.currentWay)}`,
+        "",
+        `关键痛点：${toMarkdownText(item.pain)}`,
+        "",
+        "## 3. 痛点评分",
+        "",
+        "| 指标 | 分数 |",
+        "| --- | --- |",
+        `| 严重度 | ${item.severity} / 5 |`,
+        `| 频率 | ${item.frequency} / 5 |`,
+        `| 证据强度 | ${item.evidence} / 5 |`,
+        `| 解决难度 | ${item.difficulty} / 5 |`,
+        `| 机会分 | ${score} |`,
+        "",
+        `证据：${toMarkdownText(item.evidenceText)}`,
+        "",
+        "## 4. 逆向思维",
+        "",
+        "这个项目怎样一定会失败：",
+        "",
+        "1. 目标人群太宽，最后没有任何一类人觉得这是为自己做的。",
+        "2. 痛点只是口头抱怨，不是高频、严重、可观察的真实成本。",
+        "3. 用户已有替代方案虽然笨，但足够便宜、熟悉、可信。",
+        "4. 产品只生成漂亮结论，却不能改变用户下一步行动。",
+        "5. 体验项目过早复杂化，验证成本超过了问题本身的价值。",
+        "",
+        "必须避开的错误：",
+        "",
+        "- 不要同时服务太多人群。",
+        "- 不要把长报告当成价值，真正的价值是帮用户做取舍。",
+        "- 不要在证据不足时直接进入完整 App 开发。",
+        "",
+        "## 5. 反方视角",
+        "",
+        "最强反对意见：",
+        "",
+        "1. 这个痛点可能没有强到让用户改变习惯。",
+        "2. 用户可能只想要建议，不愿意提供真实资料。",
+        "3. 现有工具或人工方式可能已经足够好。",
+        "4. 如果结果不够可信，用户不会把它用于真实决策。",
+        "",
+        "要主动寻找的反面证据：",
+        "",
+        "- 用户是否愿意第二次使用。",
+        "- 用户是否愿意提供真实案例或数据。",
+        "- 用户是否根据结果删掉、调整或延后某个功能。",
+        "- 用户是否愿意付费、转介绍或拿给团队讨论。",
+        "",
+        "## 6. 激励结构",
+        "",
+        "| 角色 | 想得到什么 | 可能付出的成本 | 动力判断 |",
+        "| --- | --- | --- | --- |",
+        `| ${toMarkdownText(item.persona)} | 更快完成“${toMarkdownText(item.goal)}” | 学习新流程、输入信息、改变习惯 | 需要验证 |`,
+        "| 付费者 | 降低时间、金钱或决策错误成本 | 付费或投入使用时间 | 看价值是否足够直接 |",
+        "| 推荐者 | 更容易解释问题和方案 | 承担推荐失败风险 | 需要清晰报告和可信证据 |",
+        "",
+        "## 7. 扩展视角",
+        "",
+        "可以扩展的方向：",
+        "",
+        `1. 人群扩展：寻找和“${toMarkdownText(item.persona)}”有相似任务的人。`,
+        `2. 场景扩展：围绕“${toMarkdownText(item.scene)}”前后流程继续观察。`,
+        "3. 流程扩展：从发现痛点，延伸到生成访谈问题、验证计划和行动清单。",
+        "4. 数据扩展：沉淀真实痛点、证据和失败路径案例库。",
+        "",
+        "不应该过早扩展的方向：",
+        "",
+        "- 不要一开始做行业大全。",
+        "- 不要一开始做复杂协作系统。",
+        "- 不要在核心痛点未验证前做商业化包装。",
+        "",
+        "## 8. 最小体验项目",
+        "",
+        `建议实验：${toMarkdownText(makeExperiment(item, score >= 150 ? "优先做" : score >= 120 ? "继续验证" : "先观察"))}`,
+        "",
+        "本周行动：",
+        "",
+        `1. 找 5 个“${toMarkdownText(item.persona)}”做真实访谈或观察。`,
+        `2. 让他们现场完成“${toMarkdownText(item.goal)}”，不要只听他们描述。`,
+        "3. 记录他们停顿、绕路、不信任、愿意继续的地方。",
+        "4. 用结果决定继续做原型、改方向，或者放弃。",
+        "",
+        "## 9. 当前机会排序",
+        "",
+        "| 排名 | 人群 / 场景 | 痛点 | 机会分 |",
+        "| --- | --- | --- | --- |",
+        ...ranked.map((entry, index) => `| ${index + 1} | ${toMarkdownText(entry.persona)} / ${toMarkdownText(entry.scene)} | ${toMarkdownText(entry.pain)} | ${scoreItem(entry)} |`)
+      ].join("\n");
+    }
+
+    function toMarkdownText(value) {
+      return String(value).replaceAll("|", "\\|").replace(/\s+/g, " ").trim();
+    }
+
+    function safeFilePart(value) {
+      const cleaned = String(value).trim().replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, "-");
+      return cleaned || "report";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const item = collectForm();
+      if (editingId) {
+        items = items.map((entry) => entry.id === editingId ? item : entry);
+      } else {
+        items = [item, ...items];
+      }
+      selectedId = item.id;
+      resetForm();
+      render();
+    });
+
+    document.getElementById("cancelBtn").addEventListener("click", resetForm);
+    document.getElementById("reportBtn").addEventListener("click", exportMarkdownReport);
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      items = seedItems.map((item) => ({ ...item, id: crypto.randomUUID() }));
+      selectedId = items[0]?.id || null;
+      resetForm();
+      render();
+    });
+
+    document.querySelectorAll("input[type='range']").forEach((input) => {
+      input.addEventListener("input", updateSliderLabels);
+    });
+
+    updateSliderLabels();
+    render();
+  </script>
+</body>
+</html>
